@@ -1,0 +1,68 @@
+// Tower Defense - Gegner, der dem Pfad folgt.
+
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "TDEnemy.generated.h"
+
+class USphereComponent;
+class UStaticMeshComponent;
+class ATDPath;
+
+UCLASS()
+class TOWER_DEFENSE_API ATDEnemy : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	ATDEnemy();
+
+	virtual void Tick(float DeltaTime) override;
+
+	/** Setzt den Pfad und beginnt am Anfang. Wird vom GameMode nach dem Spawnen aufgerufen. */
+	void Init(ATDPath* InPath);
+
+	/** Schaden durch ein Projektil. M2: statt zerstören eine Stufe herunter. */
+	UFUNCTION(BlueprintCallable, Category = "Enemy")
+	void ApplyHit(int32 Damage);
+
+	/** Wie weit der Gegner schon gelaufen ist. Grundlage für das Targeting "First". */
+	float GetDistanceAlongPath() const { return Distance; }
+
+protected:
+	virtual void BeginPlay() override;
+
+	/** Im Blueprint ausgestalten: Effekt oder Sound bei Treffer. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Enemy")
+	void OnHit();
+
+	/** Im Blueprint ausgestalten: Effekt beim Erreichen des Ziels. */
+	UFUNCTION(BlueprintImplementableEvent, Category = "Enemy")
+	void OnReachedEnd();
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<USphereComponent> Collision;
+
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Components")
+	TObjectPtr<UStaticMeshComponent> Mesh;
+
+	/** Geschwindigkeit in cm pro Sekunde. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Enemy", meta = (ClampMin = "0"))
+	float Speed = 300.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Enemy", meta = (ClampMin = "1"))
+	int32 Health = 1;
+
+	/** Höhe über dem Pfad, damit der Gegner nicht im Boden steckt. */
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Enemy")
+	float HeightOffset = 50.f;
+
+private:
+	void ReachEnd();
+
+	UPROPERTY(Transient)
+	TObjectPtr<ATDPath> Path;
+
+	float Distance = 0.f;
+};

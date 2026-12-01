@@ -1,0 +1,22 @@
+# Visual Studio / Rider
+.vs/
+.idea/
+*.sln
+*.slnx
+*.suo
+*.sdf
+*.VC.db
+*.VC.opendb
+*.opensdf
+*.user
+
+# Unreal: wird bei jedem Build/Start neu erzeugt
+Binaries/
+Build/
+DerivedDataCache/
+Intermediate/
+Saved/
+
+# Plugins (falls später welche dazukommen)
+Plugins/*/Binaries/
+Plugins/*/Intermediate/
