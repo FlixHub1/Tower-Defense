@@ -7,6 +7,8 @@
 #include "TDPath.generated.h"
 
 class USplineComponent;
+class UStaticMesh;
+class UMaterialInterface;
 
 /**
  * Ein Actor mit einer Spline. Die Punkte werden im Level-Editor gesetzt
@@ -19,6 +21,8 @@ class TOWER_DEFENSE_API ATDPath : public AActor
 
 public:
 	ATDPath();
+
+	virtual void OnConstruction(const FTransform& Transform) override;
 
 	USplineComponent* GetSpline() const { return Spline; }
 
@@ -34,4 +38,20 @@ public:
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Path")
 	TObjectPtr<USplineComponent> Spline;
+
+	/** Mesh, das entlang der Spline gebogen wird (z. B. Cube aus den Engine-Basic-Shapes). */
+	UPROPERTY(EditAnywhere, Category = "Path|Visuals")
+	TObjectPtr<UStaticMesh> PathMesh;
+
+	/** Material der Fahrbahn, z. B. MI_Path. */
+	UPROPERTY(EditAnywhere, Category = "Path|Visuals")
+	TObjectPtr<UMaterialInterface> PathMaterial;
+
+	/** Breite der Fahrbahn in cm. */
+	UPROPERTY(EditAnywhere, Category = "Path|Visuals", meta = (ClampMin = "10"))
+	float PathWidth = 150.f;
+
+	/** Länge eines Fahrbahn-Stücks in cm. Kleiner = rundere Kurven, aber mehr Komponenten. */
+	UPROPERTY(EditAnywhere, Category = "Path|Visuals", meta = (ClampMin = "10"))
+	float SegmentLength = 50.f;
 };

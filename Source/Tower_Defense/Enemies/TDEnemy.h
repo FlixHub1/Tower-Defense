@@ -51,7 +51,11 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Enemy", meta = (ClampMin = "0"))
 	float Speed = 300.f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Enemy", meta = (ClampMin = "1"))
+	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Enemy")
+	int32 MaxHealth = 5;
+
+	/** Aktuelles Leben während des Spiels. Startet bei MaxHealth. */
+	UPROPERTY(VisibleInstanceOnly, Category = "Enemy")
 	int32 Health = 1;
 
 	/** Höhe über dem Pfad, damit der Gegner nicht im Boden steckt. */

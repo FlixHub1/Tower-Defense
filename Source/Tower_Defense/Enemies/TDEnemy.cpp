@@ -26,6 +26,8 @@ void ATDEnemy::BeginPlay()
 {
 	Super::BeginPlay();
 
+	Health = MaxHealth;
+
 	// Fallback, falls der Gegner direkt in die Map gezogen statt gespawnt wurde.
 	if (!Path)
 	{
