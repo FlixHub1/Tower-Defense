@@ -55,7 +55,7 @@ void ATDProjectile::HandleOverlap(UPrimitiveComponent* OverlappedComponent, AAct
 		return;
 	}
 
-	// Trifft jeden Gegner auf dem Weg, nicht nur das Ziel. So fühlt es sich wie bei Bloons an.
+	// Trifft jeden Gegner auf dem Weg, nicht nur das Ziel
 	if (ATDEnemy* Enemy = Cast<ATDEnemy>(OtherActor))
 	{
 		bHasHit = true;

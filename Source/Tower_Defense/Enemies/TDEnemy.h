@@ -20,8 +20,9 @@ public:
 
 	virtual void Tick(float DeltaTime) override;
 
-	/** Setzt den Pfad und beginnt am Anfang. Wird vom GameMode nach dem Spawnen aufgerufen. */
-	void Init(ATDPath* InPath);
+	/** Setzt den Pfad und beginnt am Anfang oder da, wo der vorherige Gegner zerstört wroden ist.
+	    Wird vom GameMode nach dem Spawnen aufgerufen. */
+	void Init(ATDPath* InPath, float StartDistance = 0.f);
 
 	/** Schaden durch ein Projektil. M2: statt zerstören eine Stufe herunter. */
 	UFUNCTION(BlueprintCallable, Category = "Enemy")
@@ -61,6 +62,10 @@ protected:
 	/** Höhe über dem Pfad, damit der Gegner nicht im Boden steckt. */
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Enemy")
 	float HeightOffset = 50.f;
+
+	/** Diese Stufe entsteht, wenn der Gegner zerstört wird. Leer = Gegner verschwindet ganz. */
+	UPROPERTY(EditDefaultsOnly, Category = "Enemy")
+	TSubclassOf<ATDEnemy> NextTier;
 
 private:
 	void ReachEnd();

@@ -35,10 +35,10 @@ void ATDEnemy::BeginPlay()
 	}
 }
 
-void ATDEnemy::Init(ATDPath* InPath)
+void ATDEnemy::Init(ATDPath* InPath, float StartDistance)
 {
 	Path = InPath;
-	Distance = 0.f;
+	Distance = StartDistance;
 }
 
 void ATDEnemy::Tick(float DeltaTime)
@@ -75,7 +75,18 @@ void ATDEnemy::ApplyHit(int32 Damage)
 
 	if (Health <= 0)
 	{
-		// M3: Gold im GameState gutschreiben.
+		if (NextTier)
+		{
+			FActorSpawnParameters Params;
+			Params.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+
+			ATDEnemy* Child = GetWorld()->SpawnActor<ATDEnemy>(NextTier, GetActorLocation(), GetActorRotation(), Params);
+			if (Child)
+			{
+				Child->Init(Path, Distance);
+			}
+		}
+
 		Destroy();
 	}
 }
