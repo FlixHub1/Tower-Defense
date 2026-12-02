@@ -1,9 +1,9 @@
 #include "Enemies/TDEnemy.h"
-
 #include "Enemies/TDPath.h"
 #include "Components/SphereComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Kismet/GameplayStatics.h"
+#include "Core/TDGameMode.h"
 
 ATDEnemy::ATDEnemy()
 {
@@ -75,6 +75,11 @@ void ATDEnemy::ApplyHit(int32 Damage)
 
 	if (Health <= 0)
 	{
+		if (ATDGameMode* GameMode = GetWorld()->GetAuthGameMode<ATDGameMode>())
+		{
+			GameMode->OnEnemyPopped(this);
+		}
+
 		if (NextTier)
 		{
 			FActorSpawnParameters Params;
@@ -85,7 +90,8 @@ void ATDEnemy::ApplyHit(int32 Damage)
 			{
 				Child->Init(Path, Distance);
 			}
-		}
+		}	
+		
 
 		Destroy();
 	}
@@ -93,8 +99,26 @@ void ATDEnemy::ApplyHit(int32 Damage)
 
 void ATDEnemy::ReachEnd()
 {
-	// M3: Leben im GameState abziehen.
 	UE_LOG(LogTemp, Warning, TEXT("%s hat das Ziel erreicht."), *GetName());
+
+	if (ATDGameMode* GameMode = GetWorld()->GetAuthGameMode<ATDGameMode>())
+	{
+		GameMode->OnEnemyReachedEnd(this);
+	}
+
 	OnReachedEnd();
 	Destroy();
+}
+
+int32 ATDEnemy::GetLivesDamage() const
+{
+	int32 Damage = 1;
+
+	if (NextTier)
+	{
+		// Die nächste Schicht fragen, wie viel Schaden SIE machen würde.
+		Damage += NextTier->GetDefaultObject<ATDEnemy>()->GetLivesDamage();
+	}
+
+	return Damage;
 }

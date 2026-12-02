@@ -32,10 +32,19 @@ void ATDWaveManager::BeginPlay()
 		EnableInput(PlayerController);
 		InputComponent->BindKey(EKeys::SpaceBar, IE_Pressed, this, &ATDWaveManager::StartNextWave);
 	}
+
+	// Auto-Start der ersten Welle, falls aktiviert.
+	if (bAutoStartWaves)
+	{
+		GetWorldTimerManager().SetTimer(NextWaveTimer, this, &ATDWaveManager::StartNextWave, FMath::Max(TimeBetweenWaves, 0.01f), false);
+	}
 }
 
 void ATDWaveManager::StartNextWave()
 {
+	// Bricht den Timer ab, falls die nächste Welle schon automatisch gestartet werden sollte.
+	GetWorldTimerManager().ClearTimer(NextWaveTimer);
+
 	if (bWaveRunning || !Path || !WaveTable)
 	{
 		return;
@@ -67,6 +76,13 @@ void ATDWaveManager::StartGroup(int32 GroupIndex)
 		// Keine Gruppen mehr: Welle ist komplett gespawnt.
 		bWaveRunning = false;
 		UE_LOG(LogTemp, Log, TEXT("Welle %d komplett gespawnt."), GetCurrentWaveNumber());
+
+		// Auto-Start der nächsten Welle, falls aktiviert.
+		if (bAutoStartWaves)
+		{
+			GetWorldTimerManager().SetTimer(NextWaveTimer, this, &ATDWaveManager::StartNextWave, FMath::Max(TimeBetweenWaves, 0.01f), false);
+		}
+
 		return;
 	}
 

@@ -31,6 +31,12 @@ public:
 	/** Wie weit der Gegner schon gelaufen ist. Grundlage für das Targeting "First". */
 	float GetDistanceAlongPath() const { return Distance; }
 
+	UFUNCTION(BlueprintPure, Category = "Enemy")
+	int32 GetGoldReward() const { return GoldReward; }
+
+	/** Leben, die der Spieler verliert: 1 für diese Schicht + alle Schichten darunter. */
+	int32 GetLivesDamage() const;
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -66,6 +72,10 @@ protected:
 	/** Diese Stufe entsteht, wenn der Gegner zerstört wird. Leer = Gegner verschwindet ganz. */
 	UPROPERTY(EditDefaultsOnly, Category = "Enemy")
 	TSubclassOf<ATDEnemy> NextTier;
+
+	/** Gold, wenn diese Schicht platzt. */
+	UPROPERTY(EditDefaultsOnly, Category = "Enemy", meta = (ClampMin = "0"))
+	int32 GoldReward = 1;
 
 private:
 	void ReachEnd();

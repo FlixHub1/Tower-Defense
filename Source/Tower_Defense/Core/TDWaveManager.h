@@ -63,6 +63,14 @@ protected:
 	UPROPERTY(EditAnywhere, Category = "Waves")
 	TObjectPtr<UDataTable> WaveTable;
 
+	/** Startet die nächste Welle automatisch, sobald die vorige komplett gespawnt ist. */
+	UPROPERTY(EditAnywhere, Category = "Waves")
+	bool bAutoStartWaves = false;
+
+	/** Pause in Sekunden vor der nächsten Welle (nur mit Auto-Start). */
+	UPROPERTY(EditAnywhere, Category = "Waves", meta = (ClampMin = "0", EditCondition = "bAutoStartWaves"))
+	float TimeBetweenWaves = 2.f;
+
 private:
 	void StartGroup(int32 GroupIndex);
 	void SpawnNext();
@@ -79,4 +87,6 @@ private:
 	bool bWaveRunning = false;
 
 	FTimerHandle SpawnTimer;
+
+	FTimerHandle NextWaveTimer;
 };
