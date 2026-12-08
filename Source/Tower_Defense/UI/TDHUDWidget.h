@@ -9,6 +9,8 @@
 class UButton;
 class UTextBlock;
 class ATDWaveManager;
+class UWidget;
+class ATDTower;
 
 UCLASS()
 class TOWER_DEFENSE_API UTDHUDWidget : public UUserWidget
@@ -50,6 +52,28 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional))
 	TObjectPtr<UTextBlock> TowerLabel3;
 
+	/** Container des Panels, wird ein- und ausgeblendet. */
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UWidget> TowerPanel;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UTextBlock> TowerNameText;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UTextBlock> TowerLevelText;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UButton> UpgradeButton;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UTextBlock> UpgradeLabel;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UButton> SellButton;
+
+	UPROPERTY(meta = (BindWidget))
+	TObjectPtr<UTextBlock> SellLabel;
+
 private:
 	UFUNCTION()
 	void HandleGoldChanged(int32 NewGold);
@@ -72,10 +96,23 @@ private:
 	UFUNCTION()
 	void HandleTower3Clicked();
 
+	UFUNCTION()
+	void HandleSelectedTowerChanged(ATDTower* Tower);
+
+	UFUNCTION()
+	void HandleUpgradeClicked();
+
+	UFUNCTION()
+	void HandleSellClicked();
+
+	void RefreshTowerPanel();
+
 	void RefreshWave();
 	void SetupTowerButton(int32 Index, UButton* Button, UTextBlock* Label);
 	void RefreshTowerButton(int32 Index, UButton* Button, int32 Gold);
 
 	UPROPERTY(Transient)
 	TObjectPtr<ATDWaveManager> WaveManager;
+
+
 };

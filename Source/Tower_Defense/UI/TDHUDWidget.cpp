@@ -42,6 +42,15 @@ void UTDHUDWidget::NativeConstruct()
 	if (TowerButton1) TowerButton1->OnClicked.AddDynamic(this, &UTDHUDWidget::HandleTower1Clicked);
 	if (TowerButton2) TowerButton2->OnClicked.AddDynamic(this, &UTDHUDWidget::HandleTower2Clicked);
 	if (TowerButton3) TowerButton3->OnClicked.AddDynamic(this, &UTDHUDWidget::HandleTower3Clicked);
+
+	// Turm-Panel
+	if (ATDPlayerController* PC = GetOwningPlayer<ATDPlayerController>())
+	{
+		PC->OnSelectedTowerChanged.AddDynamic(this, &UTDHUDWidget::HandleSelectedTowerChanged);
+	}
+	UpgradeButton->OnClicked.AddDynamic(this, &UTDHUDWidget::HandleUpgradeClicked);
+	SellButton->OnClicked.AddDynamic(this, &UTDHUDWidget::HandleSellClicked);
+	RefreshTowerPanel();
 }
 
 void UTDHUDWidget::HandleGoldChanged(int32 NewGold)
@@ -52,6 +61,8 @@ void UTDHUDWidget::HandleGoldChanged(int32 NewGold)
 	RefreshTowerButton(0, TowerButton1, NewGold);
 	RefreshTowerButton(1, TowerButton2, NewGold);
 	RefreshTowerButton(2, TowerButton3, NewGold);
+
+	RefreshTowerPanel();
 }
 
 void UTDHUDWidget::HandleLivesChanged(int32 NewLives)
@@ -142,4 +153,61 @@ void UTDHUDWidget::RefreshTowerButton(int32 Index, UButton* Button, int32 Gold)
 	{
 		Button->SetIsEnabled(Gold >= TowerClass->GetDefaultObject<ATDTower>()->GetCost());
 	}
+}
+
+void UTDHUDWidget::HandleSelectedTowerChanged(ATDTower* Tower)
+{
+	RefreshTowerPanel();
+}
+
+void UTDHUDWidget::HandleUpgradeClicked()
+{
+	if (ATDPlayerController* PC = GetOwningPlayer<ATDPlayerController>())
+	{
+		PC->UpgradeSelectedTower();
+	}
+}
+
+void UTDHUDWidget::HandleSellClicked()
+{
+	if (ATDPlayerController* PC = GetOwningPlayer<ATDPlayerController>())
+	{
+		PC->SellSelectedTower();
+	}
+}
+
+void UTDHUDWidget::RefreshTowerPanel()
+{
+	const ATDPlayerController* PC = GetOwningPlayer<ATDPlayerController>();
+	ATDTower* Tower = PC ? PC->GetSelectedTower() : nullptr;
+
+	// Nichts ausgewählt: Panel ausblenden.
+	if (!IsValid(Tower))
+	{
+		TowerPanel->SetVisibility(ESlateVisibility::Collapsed);
+		return;
+	}
+
+	TowerPanel->SetVisibility(ESlateVisibility::Visible);
+
+	TowerNameText->SetText(Tower->GetDisplayName());
+	TowerLevelText->SetText(FText::FromString(FString::Printf(TEXT("Level %d / %d"),
+		Tower->GetUpgradeLevel(), Tower->GetMaxUpgradeLevel())));
+
+	// Upgrade-Button
+	if (const FTDTowerUpgrade* Next = Tower->GetNextUpgrade())
+	{
+		UpgradeLabel->SetText(FText::FromString(FString::Printf(TEXT("%s (%d)"), *Next->Name.ToString(), Next->Cost)));
+
+		const ATDGameState* TDGameState = GetWorld()->GetGameState<ATDGameState>();
+		UpgradeButton->SetIsEnabled(TDGameState && TDGameState->GetGold() >= Next->Cost);
+	}
+	else
+	{
+		UpgradeLabel->SetText(INVTEXT("Max Level"));
+		UpgradeButton->SetIsEnabled(false);
+	}
+
+	// Verkaufen-Button
+	SellLabel->SetText(FText::FromString(FString::Printf(TEXT("Sell (%d)"), Tower->GetSellValue())));
 }

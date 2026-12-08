@@ -44,16 +44,14 @@ void ATDPlayerController::SetupInputComponent()
 {
 	Super::SetupInputComponent();
 
-	InputComponent->BindKey(EKeys::One, IE_Pressed, this, &ATDPlayerController::SelectTower1);
-	InputComponent->BindKey(EKeys::Two, IE_Pressed, this, &ATDPlayerController::SelectTower2);
-	InputComponent->BindKey(EKeys::Three, IE_Pressed, this, &ATDPlayerController::SelectTower3);
-	InputComponent->BindKey(EKeys::LeftMouseButton, IE_Pressed, this, &ATDPlayerController::ConfirmPlacement);
-	InputComponent->BindKey(EKeys::RightMouseButton, IE_Pressed, this, &ATDPlayerController::CancelPlacement);
+	InputComponent->BindKey(EKeys::LeftMouseButton, IE_Pressed, this, &ATDPlayerController::HandleLeftClick);
+	InputComponent->BindKey(EKeys::RightMouseButton, IE_Pressed, this, &ATDPlayerController::HandleRightClick);
 }
 
 void ATDPlayerController::BeginPlacement(int32 Index)
 {
 	CancelPlacement();
+	SetSelectedTower(nullptr);
 
 	if (!BuildableTowers.IsValidIndex(Index) || !BuildableTowers[Index])
 	{
@@ -75,6 +73,13 @@ void ATDPlayerController::BeginPlacement(int32 Index)
 void ATDPlayerController::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
+
+	// Ausgewählten Turm mit weißem Reichweitenkreis markieren.
+	if (IsValid(SelectedTower))
+	{
+		DrawDebugCircle(GetWorld(), SelectedTower->GetActorLocation() + FVector(0.f, 0.f, 5.f), SelectedTower->GetRange(), 48,
+			FColor::White, false, -1.f, 0, 3.f, FVector(1.f, 0.f, 0.f), FVector(0.f, 1.f, 0.f), false);
+	}
 
 	if (!PreviewTower)
 	{
@@ -156,4 +161,76 @@ bool ATDPlayerController::IsLocationFree(const FVector& Location) const
 	}
 
 	return true;
+}
+
+void ATDPlayerController::HandleLeftClick()
+{
+	// Mit Vorschau: bauen. Ohne Vorschau: Turm auswählen.
+	if (PreviewTower)
+	{
+		ConfirmPlacement();
+	}
+	else
+	{
+		SelectTowerUnderCursor();
+	}
+}
+
+void ATDPlayerController::HandleRightClick()
+{
+	CancelPlacement();
+	SetSelectedTower(nullptr);
+}
+
+void ATDPlayerController::SelectTowerUnderCursor()
+{
+	FHitResult Hit;
+	if (GetHitResultUnderCursor(ECC_Visibility, false, Hit))
+	{
+		// Turm getroffen? Dann auswählen. Boden getroffen? Dann ergibt der Cast nullptr = Auswahl aufheben.
+		SetSelectedTower(Cast<ATDTower>(Hit.GetActor()));
+	}
+}
+
+void ATDPlayerController::UpgradeSelectedTower()
+{
+	if (!IsValid(SelectedTower) || !SelectedTower->CanUpgrade())
+	{
+		return;
+	}
+
+	ATDGameState* TDGameState = GetWorld()->GetGameState<ATDGameState>();
+	if (TDGameState && TDGameState->TrySpendGold(SelectedTower->GetNextUpgrade()->Cost))
+	{
+		SelectedTower->ApplyUpgrade();
+		OnSelectedTowerChanged.Broadcast(SelectedTower);
+	}
+}
+
+void ATDPlayerController::SellSelectedTower()
+{
+	if (!IsValid(SelectedTower))
+	{
+		return;
+	}
+
+	if (ATDGameState* TDGameState = GetWorld()->GetGameState<ATDGameState>())
+	{
+		TDGameState->AddGold(SelectedTower->GetSellValue());
+	}
+
+	ATDTower* SoldTower = SelectedTower;
+	SetSelectedTower(nullptr);
+	SoldTower->Destroy();
+}
+
+void ATDPlayerController::SetSelectedTower(ATDTower* Tower)
+{
+	if (SelectedTower == Tower)
+	{
+		return;
+	}
+
+	SelectedTower = Tower;
+	OnSelectedTowerChanged.Broadcast(SelectedTower);
 }

@@ -9,6 +9,8 @@
 class ATDTower;
 class UTDHUDWidget;
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTDOnTowerSelected, ATDTower*, Tower);
+
 UCLASS()
 class TOWER_DEFENSE_API ATDPlayerController : public APlayerController
 {
@@ -25,6 +27,14 @@ public:
 	{
 		return BuildableTowers.IsValidIndex(Index) ? BuildableTowers[Index] : nullptr;
 	}
+
+	void UpgradeSelectedTower();
+	void SellSelectedTower();
+	ATDTower* GetSelectedTower() const { return SelectedTower; }
+
+	/** Wird ausgelöst, wenn ein Turm ausgewählt, abgewählt oder aufgerüstet wird. */
+	UPROPERTY(BlueprintAssignable, Category = "Building")
+	FTDOnTowerSelected OnSelectedTowerChanged;
 
 protected:
 	virtual void BeginPlay() override;
@@ -58,4 +68,13 @@ private:
 
 	UPROPERTY(Transient)
 	TObjectPtr<UTDHUDWidget> HUDWidget;
+
+	void HandleLeftClick();
+	void HandleRightClick();
+	void SelectTowerUnderCursor();
+
+	UPROPERTY(Transient)
+	TObjectPtr<ATDTower> SelectedTower;
+
+	void SetSelectedTower(ATDTower* Tower);
 };

@@ -49,6 +49,8 @@ void ATDTower::BeginPlay()
 		return;
 	}
 
+	TotalSpent = Cost;
+
 	GetWorldTimerManager().SetTimer(TargetTimer, this, &ATDTower::UpdateTarget, 0.1f, true);
 	GetWorldTimerManager().SetTimer(FireTimer, this, &ATDTower::Fire, FireInterval, true);
 }
@@ -112,4 +114,29 @@ void ATDTower::Fire()
 	{
 		Projectile->Launch(Enemy, Damage);
 	}
+}
+
+void ATDTower::ApplyUpgrade()
+{
+	const FTDTowerUpgrade* Upgrade = GetNextUpgrade();
+	if (!Upgrade)
+	{
+		return;
+	}
+
+	Damage += Upgrade->BonusDamage;
+
+	Range += Upgrade->BonusRange;
+	RangeSphere->SetSphereRadius(Range);
+
+	FireInterval *= Upgrade->FireIntervalMultiplier;
+	GetWorldTimerManager().SetTimer(FireTimer, this, &ATDTower::Fire, FireInterval, true);
+
+	TotalSpent += Upgrade->Cost;
+	++UpgradeLevel;
+
+	UE_LOG(LogTemp, Log, TEXT("%s ist jetzt Stufe %d (Schaden %d, Reichweite %.0f, Intervall %.2f s)"),
+		*GetName(), UpgradeLevel, Damage, Range, FireInterval);
+
+	OnUpgraded(UpgradeLevel);
 }
