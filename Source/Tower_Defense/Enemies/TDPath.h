@@ -35,6 +35,9 @@ public:
 	/** Blickrichtung auf dem Pfad nach einer bestimmten Distanz. */
 	FRotator GetRotationAtDistance(float Distance) const;
 
+	/** Breite des Pfads in Unreal-Einheiten (cm). */
+	float GetPathWidth() const { return PathWidth; }
+
 protected:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Path")
 	TObjectPtr<USplineComponent> Spline;

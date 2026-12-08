@@ -43,6 +43,12 @@ void ATDTower::BeginPlay()
 {
 	Super::BeginPlay();
 
+	// Vorschau-Türme
+	if (bIsPreview)
+	{
+		return;
+	}
+
 	GetWorldTimerManager().SetTimer(TargetTimer, this, &ATDTower::UpdateTarget, 0.1f, true);
 	GetWorldTimerManager().SetTimer(FireTimer, this, &ATDTower::Fire, FireInterval, true);
 }

@@ -23,6 +23,12 @@ public:
 	virtual void OnConstruction(const FTransform& Transform) override;
 	virtual void Tick(float DeltaTime) override;
 
+	/** Vorschau-Türme schießen nicht. */
+	void SetIsPreview(bool bInIsPreview) { bIsPreview = bInIsPreview; }
+
+	int32 GetCost() const { return Cost; }
+	float GetRange() const { return Range; }
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -62,6 +68,10 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Tower")
 	TSubclassOf<ATDProjectile> ProjectileClass;
 
+	/** Preis in Gold. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Tower", meta = (ClampMin = "0"))
+	int32 Cost = 20;
+
 private:
 	/** Wählt das Ziel, das am weitesten gelaufen ist ("First"). M4: weitere Modi. */
 	void UpdateTarget();
@@ -73,4 +83,6 @@ private:
 
 	FTimerHandle TargetTimer;
 	FTimerHandle FireTimer;
+
+	bool bIsPreview = false;
 };

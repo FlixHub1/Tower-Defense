@@ -3,6 +3,7 @@
 #include "Core/TDGameState.h"
 #include "Enemies/TDEnemy.h"
 #include "Kismet/GameplayStatics.h"
+#include "Core/TDPlayerController.h"
 
 ATDGameMode::ATDGameMode()
 {
@@ -11,6 +12,8 @@ ATDGameMode::ATDGameMode()
 	DefaultPawnClass = nullptr;
 
 	GameStateClass = ATDGameState::StaticClass();
+
+	PlayerControllerClass = ATDPlayerController::StaticClass();
 }
 
 void ATDGameMode::BeginPlay()
