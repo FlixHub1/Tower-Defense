@@ -7,6 +7,7 @@
 #include "TDPlayerController.generated.h"
 
 class ATDTower;
+class UTDHUDWidget;
 
 UCLASS()
 class TOWER_DEFENSE_API ATDPlayerController : public APlayerController
@@ -17,6 +18,13 @@ public:
 	ATDPlayerController();
 
 	virtual void Tick(float DeltaTime) override;
+
+	void BeginPlacement(int32 Index);
+
+	TSubclassOf<ATDTower> GetBuildableTower(int32 Index) const
+	{
+		return BuildableTowers.IsValidIndex(Index) ? BuildableTowers[Index] : nullptr;
+	}
 
 protected:
 	virtual void BeginPlay() override;
@@ -30,12 +38,15 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Building", meta = (ClampMin = "0"))
 	float MinTowerSpacing = 120.f;
 
+	/** Im Blueprint auf WBP_HUD setzen. */
+	UPROPERTY(EditDefaultsOnly, Category = "UI")
+	TSubclassOf<UTDHUDWidget> HUDWidgetClass;
+
 private:
 	void SelectTower1() { BeginPlacement(0); }
 	void SelectTower2() { BeginPlacement(1); }
 	void SelectTower3() { BeginPlacement(2); }
 
-	void BeginPlacement(int32 Index);
 	void ConfirmPlacement();
 	void CancelPlacement();
 	bool IsLocationFree(const FVector& Location) const;
@@ -44,4 +55,7 @@ private:
 	TObjectPtr<ATDTower> PreviewTower;
 
 	bool bCanPlaceHere = false;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UTDHUDWidget> HUDWidget;
 };

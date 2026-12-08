@@ -29,6 +29,8 @@ public:
 	int32 GetCost() const { return Cost; }
 	float GetRange() const { return Range; }
 
+	FText GetDisplayName() const { return DisplayName; }
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -71,6 +73,10 @@ protected:
 	/** Preis in Gold. */
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Tower", meta = (ClampMin = "0"))
 	int32 Cost = 20;
+
+	/** Name im Shop. */
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Tower")
+	FText DisplayName = INVTEXT("Turm");
 
 private:
 	/** Wählt das Ziel, das am weitesten gelaufen ist ("First"). M4: weitere Modi. */

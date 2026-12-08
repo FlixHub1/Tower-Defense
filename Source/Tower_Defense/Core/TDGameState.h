@@ -35,7 +35,6 @@ public:
 	FTDOnValueChanged OnLivesChanged;
 
 private:
-	void ShowDebugValues() const;
 
 	UPROPERTY(VisibleInstanceOnly, Category = "Economy")
 	int32 Gold = 0;

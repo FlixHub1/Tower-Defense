@@ -9,6 +9,7 @@
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "TimerManager.h"
+#include "EngineUtils.h"
 
 ATDWaveManager::ATDWaveManager()
 {
@@ -65,6 +66,7 @@ void ATDWaveManager::StartNextWave()
 	}
 
 	bWaveRunning = true;
+	OnWaveStarted.Broadcast(GetCurrentWaveNumber());
 	UE_LOG(LogTemp, Log, TEXT("Welle %d startet."), GetCurrentWaveNumber());
 	StartGroup(0);
 }
@@ -73,16 +75,9 @@ void ATDWaveManager::StartGroup(int32 GroupIndex)
 {
 	if (!CurrentWave->Groups.IsValidIndex(GroupIndex))
 	{
-		// Keine Gruppen mehr: Welle ist komplett gespawnt.
-		bWaveRunning = false;
+		// Alles gespawnt, dann warten, bis alle Gegner weg sind.
 		UE_LOG(LogTemp, Log, TEXT("Welle %d komplett gespawnt."), GetCurrentWaveNumber());
-
-		// Auto-Start der nächsten Welle, falls aktiviert.
-		if (bAutoStartWaves)
-		{
-			GetWorldTimerManager().SetTimer(NextWaveTimer, this, &ATDWaveManager::StartNextWave, FMath::Max(TimeBetweenWaves, 0.01f), false);
-		}
-
+		GetWorldTimerManager().SetTimer(ClearCheckTimer, this, &ATDWaveManager::CheckWaveCleared, 0.25f, true);
 		return;
 	}
 
@@ -119,6 +114,33 @@ void ATDWaveManager::SpawnNext()
 
 		FTimerDelegate NextGroup = FTimerDelegate::CreateUObject(this, &ATDWaveManager::StartGroup, CurrentGroupIndex + 1);
 		GetWorldTimerManager().SetTimer(SpawnTimer, NextGroup, FMath::Max(CurrentWave->DelayBetweenGroups, 0.01f), false);
+	}
+}
+
+void ATDWaveManager::CheckWaveCleared()
+{
+	// Gibt es noch irgendeinen Gegner in der Welt? Dann ist die Welle nicht vorbei.
+	for (TActorIterator<ATDEnemy> It(GetWorld()); It; ++It)
+	{
+		return;
+	}
+
+	// Kein Gegner mehr da: Welle geschafft.
+	GetWorldTimerManager().ClearTimer(ClearCheckTimer);
+	bWaveRunning = false;
+
+	UE_LOG(LogTemp, Log, TEXT("Welle %d geschafft!"), GetCurrentWaveNumber());
+	OnWaveCompleted.Broadcast(GetCurrentWaveNumber());
+
+	if (GetCurrentWaveNumber() >= GetTotalWaves())
+	{
+		UE_LOG(LogTemp, Warning, TEXT("SIEG – alle Wellen geschafft!"));
+		return;
+	}
+
+	if (bAutoStartWaves)
+	{
+		GetWorldTimerManager().SetTimer(NextWaveTimer, this, &ATDWaveManager::StartNextWave, FMath::Max(TimeBetweenWaves, 0.01f), false);
 	}
 }
 

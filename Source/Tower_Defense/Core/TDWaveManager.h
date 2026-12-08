@@ -7,6 +7,8 @@
 #include "Engine/DataTable.h"
 #include "TDWaveManager.generated.h"
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FTDOnWaveEvent, int32, WaveNumber);
+
 class ATDEnemy;
 class ATDPath;
 
@@ -56,6 +58,20 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Waves")
 	int32 GetCurrentWaveNumber() const { return CurrentWaveIndex + 1; }
 
+	UFUNCTION(BlueprintPure, Category = "Waves")
+	bool IsWaveRunning() const { return bWaveRunning; }
+
+	UFUNCTION(BlueprintPure, Category = "Waves")
+	int32 GetTotalWaves() const { return WaveNames.Num(); }
+
+	/** Wird ausgelöst, wenn eine Welle startet. */
+	UPROPERTY(BlueprintAssignable, Category = "Waves")
+	FTDOnWaveEvent OnWaveStarted;
+
+	/** Wird ausgelöst, wenn alle Gegner einer Welle weg sind. */
+	UPROPERTY(BlueprintAssignable, Category = "Waves")
+	FTDOnWaveEvent OnWaveCompleted;
+
 protected:
 	virtual void BeginPlay() override;
 
@@ -89,4 +105,8 @@ private:
 	FTimerHandle SpawnTimer;
 
 	FTimerHandle NextWaveTimer;
+
+	void CheckWaveCleared();
+
+	FTimerHandle ClearCheckTimer;
 };

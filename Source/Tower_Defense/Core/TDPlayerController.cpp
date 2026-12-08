@@ -11,6 +11,8 @@
 #include "DrawDebugHelpers.h"
 #include "EngineUtils.h"
 #include "Kismet/GameplayStatics.h"
+#include "UI/TDHUDWidget.h"
+#include "Blueprint/UserWidget.h"
 
 ATDPlayerController::ATDPlayerController()
 {
@@ -26,6 +28,16 @@ void ATDPlayerController::BeginPlay()
 	FInputModeGameAndUI InputMode;
 	InputMode.SetHideCursorDuringCapture(false);
 	SetInputMode(InputMode);
+
+	// HUD erzeugen und auf den Bildschirm legen.
+	if (HUDWidgetClass)
+	{
+		HUDWidget = CreateWidget<UTDHUDWidget>(this, HUDWidgetClass);
+		if (HUDWidget)
+		{
+			HUDWidget->AddToViewport();
+		}
+	}
 }
 
 void ATDPlayerController::SetupInputComponent()
